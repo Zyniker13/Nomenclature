@@ -112,10 +112,6 @@ final class PlayTests: XCTestCase {
 
     /// Dark appearance, with every help for colors turned on.
     func testDarkInWords() {
-        #if os(iOS)
-            XCUIDevice.shared.appearance = .dark
-            defer { XCUIDevice.shared.appearance = .light }
-        #endif
         launch("words")
         XCTAssertTrue(element("begin-curator").waitForExistence(timeout: 60))
         picture("dark-home")

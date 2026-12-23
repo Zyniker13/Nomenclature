@@ -100,7 +100,7 @@ struct CardView: View {
                 }
                 .scrollIndicators(.hidden)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92, maximum: 150), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92, maximum: 150), spacing: 8, alignment: .top)], spacing: 8) {
                     entries(width: nil)
                 }
             }

@@ -106,7 +106,7 @@ struct CuratorDesk: View {
                 }
             }
             let possible = marksRuledOut && !landfall.letters.isEmpty ? Set(sailing.voyage.openPaints(for: index)) : nil
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: isWide ? 84 : 72), spacing: 8)], spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: isWide ? 84 : 72), spacing: 8, alignment: .top)], spacing: 8) {
                 ForEach(Array(landfall.box.enumerated()), id: \.element) { place, number in
                     paint(number, place: place, isRuledOut: possible.map { !$0.contains(number) } ?? false)
                 }

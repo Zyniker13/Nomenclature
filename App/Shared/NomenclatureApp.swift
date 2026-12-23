@@ -19,6 +19,7 @@ struct NomenclatureApp: App {
             #if os(macOS)
                 .frame(minWidth: 480, minHeight: 600)
             #endif
+            .preferredColorScheme(Launch.test == "words" ? .dark : nil)
             .launchAgeCheck()
     }
 }
@@ -27,7 +28,7 @@ struct NomenclatureApp: App {
 @MainActor
 enum Launch {
     /// "new" for someone who has never played, or "menu" for someone who has finished the guide.
-    /// "words" is the same, with colors described in words and ruled-out paints marked.
+    /// "words" is the same, in dark appearance, with colors described in words and ruled-out paints marked.
     static let test = ProcessInfo.processInfo.environment["NOMENCLATURE_TEST"]
 
     static func game() -> Game {
