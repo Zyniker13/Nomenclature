@@ -1,0 +1,32 @@
+# CI runs `swiftlint --strict`.
+disabled_rules:
+  - trailing_comma           # swift-format adds trailing commas, and the formatter wins
+  - opening_brace            # swift-format places the braces of wrapped signatures
+  - identifier_name          # x, y, and "to" are clear where they are used
+  - cyclomatic_complexity    # switches over phrases and deeds are long by nature
+  - large_tuple              # small private tables read better as tuples
+
+excluded:
+  - Packages/ColorBook       # an unchanged copy; see its README
+  - Packages/Voyage/.build
+  - DerivedData
+
+opt_in_rules:
+  - fatal_error_message
+  - explicit_init
+
+line_length:
+  warning: 140
+  error: 200
+
+file_length:
+  warning: 500
+  error: 700
+
+custom_rules:
+  rules_are_deterministic:
+    name: "Deterministic rules"
+    included: "Packages/Voyage/Sources/(Voyage|Partners)/.*\\.swift$"
+    regex: "(SystemRandomNumberGenerator|\\.random\\(|\\b(Date|UUID)\\(\\)|\\b(Float|Double|CGFloat)\\b)"
+    message: "The rules and the bots use SeededRNG and integers only, so that a seed gives the same game everywhere."
+    severity: error

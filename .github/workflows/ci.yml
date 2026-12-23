@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: rules and book
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - run: command -v python3 >/dev/null || (apt-get update -q && apt-get install -qy python3)
+      - run: scripts/test-packages.sh
+
+  lint:
+    name: lint
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - run: scripts/select-xcode.sh
+      - run: command -v swiftlint >/dev/null || brew install swiftlint
+      - run: scripts/lint.sh
+
+  app:
+    name: app on ${{ matrix.device }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad, mac]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+      - run: scripts/select-xcode.sh
+      - run: command -v xcodegen >/dev/null || brew install xcodegen
+      - run: scripts/test-app.sh ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        if: always()
+        with:
+          name: ${{ matrix.device }}
+          path: |
+            .build/pictures-${{ matrix.device }}
+            .build/${{ matrix.device }}.log
+          retention-days: 7
+          include-hidden-files: true

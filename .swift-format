@@ -1,0 +1,9 @@
+{
+  "fileScopedDeclarationPrivacy" : { "accessLevel" : "private" },
+  "indentation" : { "spaces" : 4 },
+  "lineLength" : 130,
+  "maximumBlankLines" : 1,
+  "multiElementCollectionTrailingCommas" : true,
+  "rules" : { "NoAccessLevelOnExtensionDeclaration" : false },
+  "version" : 1
+}

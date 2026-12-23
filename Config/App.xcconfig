@@ -1,0 +1,13 @@
+// The app's identity: the one place it is defined.
+// Temporary: the shipping bundle ID is assigned when the game gets its App Store record.
+APP_BUNDLE_ID = com.example.nomenclature
+
+// Unsigned and locally signed builds, such as the ones the tests make, can't carry managed entitlements: a Mac app that has
+// them without a provisioning profile doesn't launch. A signed build sets these, with DEVELOPMENT_TEAM, in the git-ignored
+// Config/Signing.xcconfig:
+//   APP_ENTITLEMENTS[sdk=iphoneos*] = Config/iOS.entitlements
+//   APP_ENTITLEMENTS[sdk=macosx*] = Config/macOS.entitlements
+APP_ENTITLEMENTS =
+APP_ENTITLEMENTS[sdk=macosx*] = Config/Local.entitlements
+
+#include? "Signing.xcconfig"

@@ -1,0 +1,156 @@
+import Foundation
+import Observation
+import Partners
+import Voyage
+
+/// A moment the app may mark with a sound or a tap.
+public enum Cue: String, CaseIterable, Sendable {
+    case pen, refused, posted, unveiled, triumph
+}
+
+/// The whole game behind the app's screens: the logbook, and the game on the table. Screens read it and call it.
+@MainActor
+@Observable
+public final class Game {
+    public private(set) var logbook: Logbook
+    /// The game on the table. With none, the player is at home.
+    public private(set) var sailing: Sailing?
+    /// Why the last deed was refused, until the next one.
+    public private(set) var notice: String?
+    /// Counts cues, so that the same one twice in a row is still a change.
+    public private(set) var cues = 0
+    public private(set) var cue = Cue.pen
+    /// True when the last change could not be saved.
+    public private(set) var isUnsaved = false
+
+    @ObservationIgnored private let file: LogbookFile
+    @ObservationIgnored private let now: @MainActor () -> Date
+    @ObservationIgnored private let newSeed: @MainActor () -> UInt64
+
+    public init(
+        file: LogbookFile, now: @escaping @MainActor () -> Date = { Date() },
+        newSeed: @escaping @MainActor () -> UInt64 = { UInt64.random(in: 1...UInt64.max) }
+    ) {
+        self.file = file
+        self.now = now
+        self.newSeed = newSeed
+        logbook = file.read()
+    }
+
+    public var today: Day { Day(now()) }
+
+    public var preferences: Preferences {
+        get { logbook.preferences }
+        set {
+            logbook.preferences = newValue
+            save()
+        }
+    }
+
+    // MARK: - Beginning and leaving
+
+    /// Opens the guide for someone who has never played. Call it once the launch age check is over.
+    public func openGuideIfNeeded() {
+        if sailing == nil, logbook.needsGuide { startGuide() }
+    }
+
+    public func startGuide() { put(.guided()) }
+
+    /// A new player has to finish the guide. Someone who chose to see it again may leave.
+    public var mayLeave: Bool { sailing?.company != .guide || !logbook.needsGuide }
+
+    public func startAlone(as role: Role) {
+        put(Sailing(voyage: Voyage(seed: newSeed()), company: .bot(playerSits: role, preferences.skill)))
+    }
+
+    public func startTogether() { put(Sailing(voyage: Voyage(seed: newSeed()), company: .sameRoom)) }
+
+    /// Opens today's packet, or goes on with it. Everyone has the same colors and the same partner.
+    public func openPacket() {
+        let day = today
+        guard logbook.packet(on: day) == nil else { return }
+        let fresh = Sailing(
+            voyage: Voyage(seed: day.packetSeed, charter: .packet), company: .bot(playerSits: .curator, .seasoned))
+        put(logbook.openPacket(on: day) ?? fresh)
+    }
+
+    public func resume() {
+        if let current = logbook.current { put(current) }
+    }
+
+    /// Goes home. The game stays in the logbook.
+    public func leave() {
+        guard mayLeave else { return }
+        sailing = nil
+        notice = nil
+    }
+
+    // MARK: - Playing
+
+    public func perform(_ deed: Deed) {
+        guard var changed = sailing else { return }
+        do {
+            try changed.perform(deed)
+        } catch {
+            notice = Phrases.problem(error, card: changed.voyage.card)
+            give(.refused)
+            return
+        }
+        let isMove = deed == .commit || deed == .sailOn
+        put(changed)
+        if changed.voyage.phase == .home {
+            give(changed.voyage.standing >= .fellow ? .triumph : .unveiled)
+        } else {
+            give(changed.voyage.phase == .unveiled ? .unveiled : isMove ? .posted : .pen)
+        }
+    }
+
+    /// Lets a bot make its move, if it has one to make.
+    public func letPartnerMove() {
+        guard var changed = sailing, changed.isBotsTurn else { return }
+        changed.letPartnerMove()
+        put(changed)
+        give(changed.voyage.phase == .unveiled ? .unveiled : .posted)
+    }
+
+    public func takeOver() { change { $0.takeOver() } }
+
+    public func continueGuide() {
+        change { $0.continueGuide() }
+        guard sailing?.guide?.isFinished == true else { return }
+        logbook.hasFinishedGuide = true
+        sailing = nil
+        save()
+    }
+
+    /// The step to show now. While the partner is at work it waits, because it speaks of what they did.
+    public var guideStep: GuideStep? {
+        guard let sailing, let guide = sailing.guide, !guide.isFinished, !sailing.isBotsTurn else { return nil }
+        return guide.step
+    }
+
+    private func change(_ body: (inout Sailing) -> Void) {
+        guard var changed = sailing else { return }
+        body(&changed)
+        put(changed)
+    }
+
+    private func put(_ changed: Sailing) {
+        sailing = changed
+        notice = nil
+        logbook.keep(changed, on: today)
+        save()
+    }
+
+    private func give(_ cue: Cue) {
+        self.cue = cue
+        cues += 1
+    }
+
+    private func save() {
+        do {
+            try file.write(logbook)
+            isUnsaved = false
+        } catch { isUnsaved = true }
+    }
+}
