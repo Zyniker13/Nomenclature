@@ -10,6 +10,8 @@ struct DeskView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isWide: Bool { size.width >= 760 && !typeSize.isAccessibilitySize }
+    /// Room for the book beside the letter, and not only below it.
+    private var isBroad: Bool { isWide && size.width >= 960 }
     /// The card and the button stay in sight, unless that would leave no room for anything else.
     private var isPinned: Bool { size.height >= 560 && !typeSize.isAccessibilitySize }
     private var isUnveiled: Bool { sailing.voyage.phase == .unveiled }
@@ -28,7 +30,8 @@ struct DeskView: View {
                                 CollectorDesk(sailing: sailing, isWide: isWide) { game.perform($0) }
                             } else {
                                 CuratorDesk(
-                                    sailing: sailing, isWide: isWide, marksRuledOut: game.preferences.marksRuledOutPaints
+                                    sailing: sailing, isWide: isWide, isBroad: isBroad,
+                                    marksRuledOut: game.preferences.marksRuledOutPaints
                                 ) { game.perform($0) }
                             }
                         }
@@ -38,6 +41,8 @@ struct DeskView: View {
                     .frame(maxWidth: 1_100)
                     .frame(maxWidth: .infinity)
                 }
+                // Each part of a landfall starts at the top of its page.
+                .id("\(sailing.voyage.stop) \(sailing.voyage.phase)")
                 .onChange(of: focus, initial: true) {
                     guard focus != .none, focus != .card, focus != .commit else { return }
                     withAnimation { scroll.scrollTo(focus, anchor: .center) }
@@ -66,7 +71,7 @@ struct DeskView: View {
                 } label: {
                     Label("Home", systemImage: "chevron.backward").frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StillButtonStyle())
                 .accessibilityIdentifier("leave")
             }
             Spacer(minLength: 0)
@@ -196,7 +201,7 @@ struct SpecimenTabs: View {
                     }
                     .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StillButtonStyle())
                 .accessibilityLabel(Phrases.specimen(index) + (isReady(index) ? ", ready" : ""))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
                 .accessibilityIdentifier("specimen-\(index)")

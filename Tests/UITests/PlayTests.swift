@@ -92,7 +92,7 @@ final class PlayTests: XCTestCase {
         tap("leave")
         XCTAssertTrue(element("continue").waitForExistence(timeout: 30))
         tap("begin-together")
-        press(app.buttons["Begin a New Voyage"].firstMatch)
+        confirmNewVoyage()
         XCTAssertTrue(element("take-over").waitForExistence(timeout: 30))
         picture("pass")
         tap("take-over")
@@ -104,19 +104,40 @@ final class PlayTests: XCTestCase {
             tap("shelf-\(shelf)")
             XCTAssertTrue(element("close").waitForExistence(timeout: 30))
             picture(shelf)
-            if shelf == "settings" { tap("describe-colors") }
             tap("close")
         }
+        tap("continue")
+        XCTAssertTrue(element("true-color").waitForExistence(timeout: 30), "a voyage goes on where it was left")
+    }
+
+    /// Dark appearance, with every help for colors turned on.
+    func testDarkInWords() {
         #if os(iOS)
             XCUIDevice.shared.appearance = .dark
             defer { XCUIDevice.shared.appearance = .light }
         #endif
-        tap("continue")
+        launch("words")
+        XCTAssertTrue(element("begin-curator").waitForExistence(timeout: 60))
+        picture("dark-home")
+        tap("begin-curator")
+        XCTAssertTrue(element("letter").waitForExistence(timeout: 30))
+        picture("dark-curator")
+        tap("leave")
+        tap("begin-collector")
+        confirmNewVoyage()
         XCTAssertTrue(element("true-color").waitForExistence(timeout: 30))
-        picture("collector-dark-in-words")
+        tap("relation-darker")
+        picture("dark-collector")
     }
 
     // MARK: - Helpers
+
+    /// On a Mac with a Touch Bar the button is there too, and can't be pressed, so this looks in the window.
+    private func confirmNewVoyage() {
+        let begin = app.windows.buttons["Begin a New Voyage"].firstMatch
+        XCTAssertTrue(begin.waitForExistence(timeout: 30))
+        press(begin)
+    }
 
     private func launch(_ start: String) {
         #if os(macOS)
@@ -137,8 +158,22 @@ final class PlayTests: XCTestCase {
         let ready = expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: target)
         let result = XCTWaiter().wait(for: [ready], timeout: 30)
         XCTAssertEqual(result, .completed, "\(identifier) is missing or can't be used", file: file, line: line)
-        for turn in 0..<12 where !target.isHittable { scroll(down: turn < 6) }
+        reveal(target, named: identifier)
         press(target)
+    }
+
+    /// Parts of a page that may be scrolled out of sight. A Mac calls them hittable even then, and the click lands on
+    /// whatever covers them, so this looks at where they are.
+    private static let scrolled = ["specimen-", "paint-", "name-", "ask-", "relation-", "answer-", "begin-", "shelf-"]
+
+    private func reveal(_ target: XCUIElement, named identifier: String) {
+        guard Self.scrolled.contains(where: identifier.hasPrefix) else { return }
+        for _ in 0..<12 {
+            let page = app.scrollViews.firstMatch.frame.insetBy(dx: 0, dy: 24)
+            let middle = target.frame.midY
+            if middle > page.minY, middle < page.maxY { return }
+            scroll(down: middle > page.midY)
+        }
     }
 
     private func press(_ target: XCUIElement) {

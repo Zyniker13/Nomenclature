@@ -27,6 +27,7 @@ struct NomenclatureApp: App {
 @MainActor
 enum Launch {
     /// "new" for someone who has never played, or "menu" for someone who has finished the guide.
+    /// "words" is the same, with colors described in words and ruled-out paints marked.
     static let test = ProcessInfo.processInfo.environment["NOMENCLATURE_TEST"]
 
     static func game() -> Game {
@@ -34,9 +35,11 @@ enum Launch {
             return Game(file: LogbookFile(url: URL.applicationSupportDirectory.appending(path: "Nomenclature/logbook.json")))
         }
         let file = LogbookFile(url: URL.temporaryDirectory.appending(path: "nomenclature-test-\(UUID().uuidString)/logbook.json"))
-        if test == "menu" {
+        if test != "new" {
             var logbook = Logbook()
             logbook.hasFinishedGuide = true
+            logbook.preferences.describesColors = test == "words"
+            logbook.preferences.marksRuledOutPaints = test == "words"
             try? file.write(logbook)
         }
         return Game(file: file, newSeed: { 1_821 })

@@ -6,6 +6,7 @@ import Voyage
 struct CuratorDesk: View {
     let sailing: Sailing
     let isWide: Bool
+    let isBroad: Bool
     /// Dims the paints a letter rules out, for players who asked for it.
     let marksRuledOut: Bool
     let perform: (Deed) -> Void
@@ -18,7 +19,7 @@ struct CuratorDesk: View {
     }
 
     var body: some View {
-        if isWide {
+        if isBroad {
             HStack(alignment: .top, spacing: 24) {
                 VStack(alignment: .leading, spacing: 20) {
                     letter
@@ -30,6 +31,13 @@ struct CuratorDesk: View {
                     page
                 }
             }
+        } else if isWide {
+            HStack(alignment: .top, spacing: 24) {
+                letter
+                plate.frame(width: 240)
+            }
+            paints
+            page
         } else {
             letter
             paints
@@ -132,7 +140,7 @@ struct CuratorDesk: View {
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StillButtonStyle())
         .disabled(!isChoosing)
         .accessibilityLabel("Paint \(place + 1): \(Book.point(number).spokenDescription)")
         .accessibilityValue(
@@ -220,7 +228,7 @@ struct CuratorDesk: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StillButtonStyle())
         .disabled(!isChoosing)
         .accessibilityLabel(Book.entry(number).name)
         .accessibilityValue(elsewhere.map { "chosen for \(Phrases.specimen($0))" } ?? "")
@@ -244,7 +252,7 @@ struct CuratorDesk: View {
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StillButtonStyle())
                 .accessibilityLabel("Ask: \(text)")
                 .accessibilityAddTraits(isAsked ? .isSelected : [])
                 .accessibilityIdentifier("ask-\(inquiry.number)-\(inquiry.kingdom.rawValue)")

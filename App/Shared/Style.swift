@@ -102,6 +102,14 @@ struct InkButtonStyle: ButtonStyle {
     }
 }
 
+/// A button that is also something to look at. Unlike the plain style it never fades when it can't be used, because a
+/// faded paint is a different color.
+struct StillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.scaleEffect(configuration.isPressed ? 0.97 : 1)
+    }
+}
+
 /// A choice that can be on or off.
 struct ChipStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled

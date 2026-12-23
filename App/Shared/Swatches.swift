@@ -95,7 +95,7 @@ struct CardView: View {
             Text("The card you share").heading()
             if isStrip {
                 ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: 8) { entries(width: 76) }
+                    HStack(alignment: .top, spacing: 5) { entries(width: 58) }
                         .padding(3)
                 }
                 .scrollIndicators(.hidden)
@@ -115,19 +115,20 @@ struct CardView: View {
                 choose?(number)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Swatch(number: number, height: isStrip ? 30 : 36)
+                    Swatch(number: number, height: isStrip ? 28 : 36)
                     Text(Phrases.short(number, among: card))
-                        .font(.system(.caption, design: .serif).weight(.bold))
-                        .lineLimit(2, reservesSpace: isStrip)
+                        .font(.system(isStrip ? .caption2 : .caption, design: .serif).weight(.bold))
+                        .lineLimit(isStrip ? 1 : 2)
+                        .minimumScaleFactor(0.7)
                     ColorWords(number: number)
                 }
-                .padding(4)
+                .padding(isStrip ? 2 : 4)
                 .frame(width: width)
                 .background(Palette.paper)
                 .overlay { if chosen.contains(number) { Rectangle().strokeBorder(Palette.ink, lineWidth: 3) } }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(StillButtonStyle())
             .disabled(choose == nil)
             .accessibilityLabel("\(Phrases.short(number, among: card)): \(Book.point(number).spokenDescription)")
             .accessibilityAddTraits(chosen.contains(number) ? .isSelected : [])
@@ -138,6 +139,7 @@ struct CardView: View {
 
 /// A letter as a sentence, with a dab of each color it names.
 struct LetterText: View {
+    @Environment(\.colorScheme) private var scheme
     let letter: Letter
     let card: [Int]
 
@@ -147,7 +149,7 @@ struct LetterText: View {
                 switch piece {
                 case .words(let words): Text("\(text)\(Text(verbatim: words))")
                 case .color(let number, let name):
-                    Text("\(text)\(dab(number))\u{00A0}\(Text(verbatim: name).fontWeight(.semibold))")
+                    Text("\(text)\(dab(number))\u{202F}\(Text(verbatim: name).fontWeight(.semibold))")
                 }
             }
             .font(.letter)
@@ -155,7 +157,11 @@ struct LetterText: View {
             .accessibilityLabel(Phrases.letter(letter, card: card))
     }
 
+    /// A paint too close to the paper to be seen is drawn as an outline.
     private func dab(_ number: Int) -> Text {
-        Text(Image(systemName: "square.fill")).foregroundStyle(Palette.paint(number))
+        let lightness = Book.point(number).lightness
+        let isHidden = scheme == .dark ? lightness < 3_000 : lightness > 9_400
+        return Text(Image(systemName: isHidden ? "square" : "square.fill"))
+            .foregroundStyle(isHidden ? Palette.quiet : Palette.paint(number))
     }
 }

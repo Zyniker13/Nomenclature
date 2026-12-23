@@ -83,7 +83,7 @@ struct CollectorDesk: View {
                 } label: {
                     Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StillButtonStyle())
                 .accessibilityLabel("Take out: \(Phrases.line(line, card: sailing.voyage.card))")
                 .accessibilityIdentifier("remove-\(place)")
             }
@@ -134,7 +134,7 @@ struct CollectorDesk: View {
                 } label: {
                     Label("I don’t know what that looks like", systemImage: "building.columns").frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(StillButtonStyle())
                 .font(.subheadline)
                 .foregroundStyle(Palette.quiet)
                 .accessibilityHint("The museum answers for you.")

@@ -53,7 +53,7 @@ struct HomeView: View {
                         } label: {
                             row(shelf.title, detail: detail(shelf), symbol: shelf.symbol)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(StillButtonStyle())
                         .accessibilityIdentifier("shelf-\(shelf.rawValue)")
                     }
                 }
@@ -119,7 +119,7 @@ struct HomeView: View {
                         ? "Three colors, the same for everyone today. You get one try." : "Opened, and waiting for you."),
                 symbol: result == nil ? "shippingbox" : "checkmark.seal")
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StillButtonStyle())
         .disabled(result != nil)
         .accessibilityIdentifier("packet")
     }
@@ -147,7 +147,7 @@ struct HomeView: View {
         } label: {
             row(title, detail: detail, symbol: symbol(beginning))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StillButtonStyle())
         .accessibilityIdentifier("begin-\(name)")
     }
 
