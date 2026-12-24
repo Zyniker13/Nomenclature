@@ -1,6 +1,6 @@
 name: Nomenclature
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.bristleconeit
   createIntermediateGroups: true
 packages:
   ColorBook:
@@ -70,7 +70,7 @@ targets:
       - target: Nomenclature
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.nomenclature.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.bristleconeit.game062.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Nomenclature
 schemes:

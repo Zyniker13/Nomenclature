@@ -1,10 +1,11 @@
 // The app's identity: the one place it is defined.
-// Temporary: the shipping bundle ID is assigned when the game gets its App Store record.
-APP_BUNDLE_ID = com.example.nomenclature
+// The bundle ID is registered with Apple and must never change: the App Store record is tied to it.
+APP_BUNDLE_ID = com.bristleconeit.game062
 
 // Unsigned and locally signed builds, such as the ones the tests make, can't carry managed entitlements: a Mac app that has
-// them without a provisioning profile doesn't launch. A signed build sets these, with DEVELOPMENT_TEAM, in the git-ignored
-// Config/Signing.xcconfig:
+// them without a provisioning profile doesn't launch. The defaults below are also right for a signed build until the App ID
+// has the Declared Age Range capability: signing fails if the app claims a capability its App ID lacks. Once it has, a signed
+// build sets these in the git-ignored Config/Signing.xcconfig:
 //   APP_ENTITLEMENTS[sdk=iphoneos*] = Config/iOS.entitlements
 //   APP_ENTITLEMENTS[sdk=macosx*] = Config/macOS.entitlements
 APP_ENTITLEMENTS =
