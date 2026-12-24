@@ -196,12 +196,12 @@ struct HomeView: View {
 /// A heading at home, with its rows.
 struct HomeSection<Content: View>: View {
     let title: String
-    @ViewBuilder let content: () -> Content
+    @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).heading().accessibilityAddTraits(.isHeader)
-            content()
+            content
         }
     }
 }
