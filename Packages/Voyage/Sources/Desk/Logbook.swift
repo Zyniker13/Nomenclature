@@ -100,6 +100,8 @@ public struct Logbook: Codable, Hashable, Sendable {
     public private(set) var current: Sailing?
     /// The daily packet in progress. It has a place of its own, so that starting a voyage can't buy a second try.
     public private(set) var openPacket: Sailing?
+    /// Voyages with partners far away, by match. The post office has them too; this copy holds the drafts, and what is unsent.
+    public internal(set) var far: [String: FarVoyage] = [:]
 
     public init() {}
 
@@ -112,6 +114,7 @@ public struct Logbook: Codable, Hashable, Sendable {
         // A game saved by rules this version can't read is let go; the rest of the logbook is kept.
         current = try? values.decodeIfPresent(Sailing.self, forKey: .current)
         openPacket = try? values.decodeIfPresent(Sailing.self, forKey: .openPacket)
+        far = (try? values.decodeIfPresent([String: FarVoyage].self, forKey: .far)) ?? far
     }
 
     /// Colors that can be inked by playing. The rest are shown from the start.
@@ -126,9 +129,14 @@ public struct Logbook: Codable, Hashable, Sendable {
     public mutating func keep(_ sailing: Sailing, on day: Day) {
         guard sailing.company != .guide else { return }
         inked.formUnion(sailing.voyage.card)
-        let isPacket = sailing.voyage.charter.kind == .packet
         let isHome = sailing.voyage.phase == .home
-        if isPacket { openPacket = isHome ? nil : sailing } else { current = isHome ? nil : sailing }
+        if case .far = sailing.company {
+            // `far` keeps it, with the moves that made it.
+        } else if sailing.voyage.charter.kind == .packet {
+            openPacket = isHome ? nil : sailing
+        } else {
+            current = isHome ? nil : sailing
+        }
         guard isHome else { return }
         let entry = JournalEntry(sailing, on: day)
         if !journal.contains(where: { $0.id == entry.id }) { journal.insert(entry, at: 0) }

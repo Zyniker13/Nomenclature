@@ -12,7 +12,7 @@ A voyage has five landfalls of three colors. Play it with someone at the same de
 | --- | --- |
 | Rules, bots, first lesson, saved games, and the 1821 book | Done and tested on Linux |
 | The app | Written; the Mac checks compile it and play it |
-| Play over a distance, through Game Center | Not started: it needs the game's App Store record |
+| Play over a distance, through Game Center | Built and tested with a stand-in for Game Center; not yet played between two real accounts |
 
 ## Building It
 

@@ -136,8 +136,11 @@ public enum Phrases {
 
     /// What the player at this desk should do now.
     public static func instruction(_ sailing: Sailing) -> String {
+        if sailing.voyage.turn == nil { return "" }
         guard sailing.isPlayersTurn else {
-            return sailing.voyage.turn == .collector ? "Your Collector is writing." : "Your Curator is at work."
+            let work = sailing.voyage.turn == .collector ? "Your Collector is writing." : "Your Curator is at work."
+            if case .far = sailing.company { return "\(work) You can put this away, and come back when it is your turn." }
+            return work
         }
         switch sailing.voyage.phase {
         case .writing: return "Compare each specimen with colors on the card."
@@ -165,6 +168,19 @@ public enum Phrases {
         case .sameRoom: "two at one device"
         case .far: "with a partner far away"
         case .guide: "first lesson"
+        }
+    }
+
+    /// How a far voyage stands, for the list at home.
+    public static func state(_ row: Correspondence.Row) -> String {
+        switch row.state {
+        case .yours: "You are the \(role(row.seat)). It is your turn."
+        case .waiting:
+            row.partner == nil ? "Waiting for a partner to join." : "Waiting for your \(role(row.seat.partner))."
+        case .unsent: "Your last move hasn’t been sent. It goes when Game Center answers."
+        case .partnerLeft: "Your partner has left this voyage."
+        case .tooNew: "Your partner has a newer version. Update the game to go on."
+        case .unreadable: "This voyage can’t be read."
         }
     }
 

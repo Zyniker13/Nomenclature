@@ -3,7 +3,14 @@ import SwiftUI
 
 @main
 struct NomenclatureApp: App {
-    @State private var game = Launch.game()
+    @State private var game: Game
+    @State private var online: Online
+
+    init() {
+        let game = Launch.game()
+        _game = State(initialValue: game)
+        _online = State(initialValue: Online(game: game))
+    }
 
     var body: some Scene {
         #if os(macOS)
@@ -15,7 +22,7 @@ struct NomenclatureApp: App {
     }
 
     private var root: some View {
-        RootView(game: game)
+        RootView(game: game, online: online)
             #if os(macOS)
                 .frame(minWidth: 480, minHeight: 600)
             #endif
@@ -28,6 +35,7 @@ struct NomenclatureApp: App {
 @MainActor
 enum Launch {
     /// "new" for someone who has never played, or "menu" for someone who has finished the guide.
+    /// "far" is the same, with a stand-in for Game Center whose partner answers at once.
     /// "words" is the same, in dark appearance, with colors described in words and ruled-out paints marked.
     static let test = ProcessInfo.processInfo.environment["NOMENCLATURE_TEST"]
 
@@ -53,6 +61,8 @@ enum Launch {
 /// Home, or the game on the table.
 struct RootView: View {
     let game: Game
+    let online: Online
+    @Environment(\.scenePhase) private var scenePhase
     @State private var sounds = Sounds()
 
     var body: some View {
@@ -61,7 +71,7 @@ struct RootView: View {
             if let sailing = game.sailing {
                 table(sailing)
             } else {
-                HomeView(game: game)
+                HomeView(game: game, online: online)
             }
         }
         .tint(Palette.ink)
@@ -70,6 +80,14 @@ struct RootView: View {
         .task {
             await LaunchAgeCheck.shared.waitUntilFinished()
             game.openGuideIfNeeded()
+        }
+        .task(id: game.logbook.hasFinishedGuide) {
+            // Game Center may put up a screen of its own, so it comes after the age check and the first lesson.
+            await LaunchAgeCheck.shared.waitUntilFinished()
+            if !game.logbook.needsGuide { online.watch() }
+        }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { Task { await online.post.refresh() } }
         }
         .onChange(of: game.cues) {
             if game.preferences.sound { sounds.play(game.cue) }
@@ -92,7 +110,7 @@ struct RootView: View {
         } else if sailing.voyage.phase == .home {
             HomecomingView(entry: JournalEntry(sailing, on: game.today)) { game.leave() }
         } else {
-            DeskView(game: game, sailing: sailing)
+            DeskView(game: game, sailing: sailing, trouble: online.post.trouble)
                 .task(id: sailing.isBotsTurn ? sailing.voyage : nil) {
                     guard sailing.isBotsTurn else { return }
                     try? await Task.sleep(for: Launch.partnerDelay)

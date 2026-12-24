@@ -112,7 +112,7 @@ public struct Sailing: Codable, Hashable, Sendable {
 
     /// Takes the state a far partner sent.
     public mutating func receive(_ sent: Voyage) {
-        guard case .far = company, sent.seed == voyage.seed else { return }
+        guard case .far = company, sent.seed == voyage.seed, sent != voyage else { return }
         if sent.stop != voyage.stop { draft = Draft() }
         voyage = sent
         draft.inView = firstUnfinished

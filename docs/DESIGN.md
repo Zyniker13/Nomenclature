@@ -33,6 +33,16 @@ Colors are compared in OKLab, in whole ten-thousandths, so every device agrees.
 
 Two bots playing 200 voyages score 22 (apprentice), 30 (able), and 34 (seasoned) of 55 on average: `swift run -c release --package-path Packages/Voyage voyage-sim 200`.
 
+## Partners Far Away
+
+Two players on two devices sail by Game Center's turn-based matches. Whoever begins is the Collector.
+
+- **A parcel holds the seed and every move**, and nothing else. The app that opens it plays the moves again by the rules, so a parcel can't hold anything the rules don't allow. One from a newer version is set aside until the app is updated.
+- **A move is kept first and sent after.** With no connection it waits on the device, and goes when Game Center answers.
+- **A partner who goes ahead never hides the true colors.** The voyage stops at each unveiling until the player leaves it.
+- **There is no time limit.** Either player may give a voyage up, and the other is told.
+- **The only words that aren't the game's own are Game Center names**, which Game Center checks.
+
 ## Lessons
 
 A new player starts with a real voyage of two short landfalls on set colors, one in each seat. It can't be lost. It is required once, and opens only after Apple's age check has finished.
