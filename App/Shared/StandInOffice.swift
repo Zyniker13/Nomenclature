@@ -8,6 +8,8 @@
     @MainActor
     final class StandInOffice: PostOffice {
         let isOpen: Bool
+        /// Called when the partner has answered, as Game Center tells the app of a turn.
+        var didAnswer: @MainActor () -> Void = {}
         private var open: [PostedMatch] = []
 
         init(isOpen: Bool) { self.isOpen = isOpen }
@@ -38,6 +40,7 @@
                 moves.append(move)
             }
             open[index].data = try Parcel(seed: parcel.seed, moves: moves).data()
+            didAnswer()
         }
 
         func finish(_ id: String, data: Data) async throws {}
