@@ -5,6 +5,7 @@ import Voyage
 /// Where every game starts.
 struct HomeView: View {
     let game: Game
+    let online: Online
     @State private var shown: Shelf?
     @State private var waiting: Beginning?
 
@@ -46,6 +47,7 @@ struct HomeView: View {
                     beginning(.alone(.collector), "Be the Collector", "Describe the colors that only you can see.", "collector")
                     beginning(.together, "Two at This Device", "Pass it between you, one desk each.", "together")
                 }
+                FarSection(online: online)
                 section("On the shelf") {
                     ForEach(Shelf.allCases) { shelf in
                         Button {
@@ -183,13 +185,34 @@ struct HomeView: View {
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).heading().accessibilityAddTraits(.isHeader)
-            content()
-        }
+        HomeSection(title: title, content: content)
     }
 
     private func row(_ title: String, detail: String, symbol: String) -> some View {
+        HomeRow(title: title, detail: detail, symbol: symbol)
+    }
+}
+
+/// A heading at home, with its rows.
+struct HomeSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).heading().accessibilityAddTraits(.isHeader)
+            content
+        }
+    }
+}
+
+/// One thing to choose at home.
+struct HomeRow: View {
+    let title: String
+    let detail: String
+    let symbol: String
+
+    var body: some View {
         HStack(spacing: 14) {
             Image(systemName: symbol).font(.title2).frame(width: 32).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

@@ -110,6 +110,35 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(element("true-color").waitForExistence(timeout: 30), "a voyage goes on where it was left")
     }
 
+    /// A voyage with a partner far away: letters go, plates come back, and the voyage waits at home.
+    func testFarVoyage() {
+        launch("far")
+        tap("begin-far")
+        XCTAssertTrue(element("invite-anyone").waitForExistence(timeout: 30))
+        picture("far-partners")
+        tap("invite-anyone")
+        XCTAssertTrue(element("true-color").waitForExistence(timeout: 30))
+        for index in 0..<3 {
+            tap("specimen-\(index)")
+            tap("relation-darker")
+            tap("card-1")
+        }
+        tap("commit")
+        XCTAssertTrue(element("print-0").waitForExistence(timeout: 30), "the partner's plates arrive")
+        picture("far-unveiled")
+        tap("commit")
+        XCTAssertTrue(element("true-color").waitForExistence(timeout: 30))
+        tap("leave")
+        XCTAssertTrue(element("far-0").waitForExistence(timeout: 30))
+        reveal(element("far-0"), named: "far-0")
+        picture("far-home")
+        tap("give-up-0")
+        let giveUp = app.windows.buttons["Give Up This Voyage"].firstMatch
+        XCTAssertTrue(giveUp.waitForExistence(timeout: 30))
+        press(giveUp)
+        XCTAssertTrue(element("far-0").waitForNonExistence(timeout: 30))
+    }
+
     /// Dark appearance, with every help for colors turned on.
     func testDarkInWords() {
         launch("words")
@@ -160,7 +189,9 @@ final class PlayTests: XCTestCase {
 
     /// Parts of a page that may be scrolled out of sight. A Mac calls them hittable even then, and the click lands on
     /// whatever covers them, so this looks at where they are.
-    private static let scrolled = ["specimen-", "paint-", "name-", "ask-", "relation-", "answer-", "begin-", "shelf-"]
+    private static let scrolled = [
+        "specimen-", "paint-", "name-", "ask-", "relation-", "answer-", "begin-", "shelf-", "far-", "give-up-",
+    ]
 
     private func reveal(_ target: XCUIElement, named identifier: String) {
         guard Self.scrolled.contains(where: identifier.hasPrefix) else { return }

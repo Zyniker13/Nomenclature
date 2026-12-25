@@ -41,6 +41,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.puzzle-games
+        NSGKFriendListUsageDescription: Lists your Game Center friends, so that you can ask one to sail with you.
         UILaunchScreen:
           UIColorName: Ground
         UISupportedInterfaceOrientations:

@@ -4,7 +4,6 @@ import SwiftUI
 
 #if os(macOS)
     import AppKit
-    import Security
 #else
     import UIKit
 #endif
@@ -37,11 +36,7 @@ private struct LaunchAgeCheckModifier: ViewModifier {
 
     #if os(macOS)
         /// Apple answers only an app signed with the Declared Age Range entitlement, which local and CI builds are not.
-        private static let canAsk: Bool = {
-            guard let task = SecTaskCreateFromSelf(nil) else { return false }
-            let entitlement = "com.apple.developer.declared-age-range" as CFString
-            return SecTaskCopyValueForEntitlement(task, entitlement, nil) as? Bool == true
-        }()
+        private static let canAsk = Entitlement.isHeld("com.apple.developer.declared-age-range")
 
         private static var anchor: NSWindow? {
             let app = NSApplication.shared

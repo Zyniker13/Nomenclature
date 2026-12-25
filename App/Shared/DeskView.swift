@@ -6,6 +6,8 @@ import Voyage
 struct DeskView: View {
     let game: Game
     let sailing: Sailing
+    /// What is wrong with a far voyage, if something is.
+    let trouble: String?
     @State private var size = CGSize(width: 400, height: 800)
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -107,7 +109,7 @@ struct DeskView: View {
             if let step = game.guideStep {
                 GuideCard(step: step, notice: game.notice) { game.continueGuide() }
             } else {
-                Text(game.notice ?? Phrases.instruction(sailing))
+                Text(game.notice ?? trouble ?? Phrases.instruction(sailing))
                     .font(.subheadline)
                     .foregroundStyle(game.notice == nil ? Palette.quiet : Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -129,7 +131,7 @@ struct DeskView: View {
     private var commitButton: some View {
         if sailing.isBotsTurn {
             ProgressView().frame(minHeight: 44).accessibilityLabel(Phrases.instruction(sailing))
-        } else if game.guideStep?.task != .read {
+        } else if isUnveiled || sailing.isPlayersTurn, game.guideStep?.task != .read {
             Button {
                 game.perform(isUnveiled ? .sailOn : .commit)
             } label: {

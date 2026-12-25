@@ -23,6 +23,10 @@ public final class Game {
     /// True when the last change could not be saved.
     public private(set) var isUnsaved = false
 
+    /// Which of the far voyages is on the table, if one is.
+    public private(set) var farID: String?
+    /// Called when a move on a far voyage may have to be sent.
+    @ObservationIgnored var didWriteFar: @MainActor () -> Void = {}
     @ObservationIgnored private let file: LogbookFile
     @ObservationIgnored private let now: @MainActor () -> Date
     @ObservationIgnored private let newSeed: @MainActor () -> UInt64
@@ -74,6 +78,14 @@ public final class Game {
         put(logbook.openPacket(on: day) ?? fresh)
     }
 
+    /// Puts a far voyage on the table.
+    public func openFar(_ id: String) {
+        guard let far = logbook.far[id], !far.isHome else { return }
+        farID = id
+        sailing = far.sailing
+        notice = nil
+    }
+
     public func resume() {
         if let current = logbook.current { put(current) }
     }
@@ -82,22 +94,66 @@ public final class Game {
     public func leave() {
         guard mayLeave else { return }
         sailing = nil
+        farID = nil
         notice = nil
+    }
+
+    // MARK: - Partners far away
+
+    /// Deals a new far voyage, unless this device has dealt it already.
+    func beginFar(_ id: String) {
+        guard logbook.far[id] == nil else { return }
+        logbook.far[id] = FarVoyage(id: id, seed: newSeed())
+        save()
+    }
+
+    func receiveFar(_ parcel: Parcel, for id: String, as seat: Role) throws(Parcel.Problem) {
+        let before = logbook.far[id]
+        var far = before
+        if far == nil { far = try FarVoyage(id: id, seat: seat, parcel: parcel) } else { try far?.receive(parcel) }
+        guard let far, far != before else { return }
+        logbook.far[id] = far
+        guard farID == id, sailing != far.sailing else {
+            save()
+            return
+        }
+        put(far.sailing)
+        give(far.sailing.voyage.phase == .unveiled ? .unveiled : .posted)
+    }
+
+    /// Lets go of finished voyages that the post office no longer lists.
+    func forgetFinished(except listed: Set<String>) {
+        let done = logbook.far.values.filter { $0.isHome && !listed.contains($0.id) && $0.id != farID }
+        guard !done.isEmpty else { return }
+        for far in done { logbook.far[far.id] = nil }
+        save()
+    }
+
+    func forgetFar(_ id: String) {
+        if farID == id { leave() }
+        logbook.far[id] = nil
+        save()
     }
 
     // MARK: - Playing
 
     public func perform(_ deed: Deed) {
         guard var changed = sailing else { return }
-        do {
-            try changed.perform(deed)
+        var far = farID.flatMap { logbook.far[$0] }
+        do throws(DeskProblem) {
+            if far != nil { try far?.perform(deed) } else { try changed.perform(deed) }
         } catch {
             notice = Phrases.problem(error, card: changed.voyage.card)
             give(.refused)
             return
         }
         let isMove = deed == .commit || deed == .sailOn
+        if let far {
+            logbook.far[far.id] = far
+            changed = far.sailing
+        }
         put(changed)
+        if far != nil, isMove { didWriteFar() }
         if changed.voyage.phase == .home {
             give(changed.voyage.standing >= .fellow ? .triumph : .unveiled)
         } else {
@@ -136,6 +192,7 @@ public final class Game {
     }
 
     private func put(_ changed: Sailing) {
+        if case .far = changed.company {} else { farID = nil }
         sailing = changed
         notice = nil
         logbook.keep(changed, on: today)
