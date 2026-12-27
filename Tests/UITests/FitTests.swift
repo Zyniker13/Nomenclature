@@ -36,26 +36,32 @@
             }
         }
 
+        /// How text grows has a check of its own, below.
         func testAudit() throws {
+            try audit(arguments: [], for: .all.subtracting([.textClipped, .dynamicType]))
+        }
+
+        /// The audit makes the text larger and looks at how each element grew. This starts where the page already has its
+        /// layout for large text, because an element that a change of layout has replaced can't be compared.
+        func testAuditOfLargeText() throws {
+            let large = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"]
+            try audit(arguments: large, for: [.textClipped, .dynamicType])
+        }
+
+        private func audit(arguments: [String], for types: XCUIAccessibilityAuditType) throws {
             continueAfterFailure = true
             for (start, landmark) in Self.table {
-                launch(start)
+                launch(start, arguments: arguments)
                 XCTAssertTrue(element("continue").waitForExistence(timeout: 60))
-                if landmark == "letter" { try audit("home") }
+                if landmark == "letter" { try audit("home", for: types) }
                 tap("continue")
                 XCTAssertTrue(element(landmark).waitForExistence(timeout: 30))
-                try audit(start)
+                try audit(start, for: types)
             }
         }
 
         /// Names each finding, so that one run says all there is to fix. Text that lies partly under the card, or outside the
         /// page, is judged by what covers it, so its contrast is not a finding.
-        private func audit(_ screen: String) throws {
-            // Contrast comes first, because the other checks change the size of the text, and with it the page.
-            try audit(screen, for: .contrast)
-            try audit(screen, for: .all.subtracting(.contrast))
-        }
-
         private func audit(_ screen: String, for types: XCUIAccessibilityAuditType) throws {
             let page = app.scrollViews.firstMatch
             let sight = page.frame

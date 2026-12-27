@@ -61,6 +61,7 @@ struct CuratorDesk: View {
                 if landfall.answers.indices.contains(index), let answer = landfall.answers[index] {
                     Text("“\(Phrases.answer(answer)).”")
                         .font(.letter.weight(.bold))
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel("Answer: \(Phrases.answer(answer))")
                         .accessibilityIdentifier("answer")
                 }

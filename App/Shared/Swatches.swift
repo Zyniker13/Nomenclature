@@ -3,23 +3,27 @@ import Desk
 import SwiftUI
 import Voyage
 
-/// A flat piece of paint on its mat, or an empty mat.
+/// A flat piece of paint on its mat, or an empty place for one.
 struct Swatch: View {
     let number: Int?
     var height: CGFloat = 40
 
     var body: some View {
-        Rectangle()
-            .fill(number.map(Palette.paint) ?? Color(white: 0.90))
-            .frame(height: height)
-            .overlay {
-                if number == nil {
-                    Image(systemName: "questionmark").foregroundStyle(Color(white: 0.32)).accessibilityHidden(true)
+        if let number {
+            Rectangle()
+                .fill(Palette.paint(number))
+                .frame(height: height)
+                .padding(4)
+                .background(Palette.mat)
+                .overlay { Rectangle().strokeBorder(Palette.rule, lineWidth: 0.5) }
+        } else {
+            Rectangle()
+                .strokeBorder(Palette.quiet, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .frame(height: height + 8)
+                .overlay {
+                    Image(systemName: "questionmark").foregroundStyle(Palette.quiet).accessibilityHidden(true)
                 }
-            }
-            .padding(4)
-            .background(Palette.mat)
-            .overlay { Rectangle().strokeBorder(Palette.rule, lineWidth: 0.5) }
+        }
     }
 }
 

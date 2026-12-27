@@ -26,6 +26,7 @@ struct DeskView: View {
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        if typeSize.isAccessibilitySize { whereabouts }
                         if isUnveiled {
                             UnveilingView(sailing: sailing, isWide: isWide)
                         } else {
@@ -73,24 +74,37 @@ struct DeskView: View {
                 Button {
                     game.leave()
                 } label: {
-                    Label("Home", systemImage: "chevron.backward").frame(minHeight: 44)
+                    let label = Label("Home", systemImage: "chevron.backward")
+                    Group {
+                        if typeSize.isAccessibilitySize { label.labelStyle(.iconOnly) } else { label }
+                    }
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(StillButtonStyle())
                 .accessibilityIdentifier("leave")
             }
             Spacer(minLength: 0)
-            VStack(spacing: 0) {
-                Text(title).font(.name)
-                Text("You are the \(Phrases.role(sailing.seat))").font(.caption).foregroundStyle(Palette.quiet)
+            if !typeSize.isAccessibilitySize {
+                whereabouts
+                Spacer(minLength: 0)
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
             Label("\(sailing.voyage.stamps)", systemImage: "envelope")
                 .monospacedDigit()
                 .accessibilityLabel("Stamps left: \(sailing.voyage.stamps)")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
+    }
+
+    /// Where the voyage is, and whose desk this is. Large text needs the whole width for it, so there it heads the page.
+    private var whereabouts: some View {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 0) {
+            Text(title).font(.name)
+            Text("You are the \(Phrases.role(sailing.seat))").font(.caption).foregroundStyle(Palette.quiet)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     private var title: String {
@@ -207,12 +221,13 @@ struct SpecimenTabs: View {
                     perform(.look(at: index))
                 } label: {
                     tab {
-                        Swatch(number: shown(index), height: 26)
+                        Swatch(number: shown(index), height: 26).frame(minWidth: 56)
                         HStack(spacing: 4) {
                             Text(Phrases.specimen(index)).multilineTextAlignment(.center)
                             if isReady(index) { Image(systemName: "checkmark") }
                         }
-                        .font(.subheadline.weight(isOn ? .bold : .regular))
+                        .font(.subheadline)
+                        .layoutPriority(1)
                     }
                     .padding(6)
                     .frame(maxWidth: .infinity)
