@@ -36,3 +36,7 @@ xcodegen generate               # makes Nomenclature.xcodeproj, to open in Xcode
 | `docs/DESIGN.md` | The rules in full, and why they are so |
 
 Nothing a player types ever reaches another player: letters are built from set phrases. The game has no servers and collects nothing.
+
+## Web Pages
+
+This game has no public web page yet. When it gets one, list its address here, for every site that has one, and update every page on the list, release notes included, whenever a release or another change that visitors can see goes public.
