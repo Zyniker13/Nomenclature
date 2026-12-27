@@ -2,13 +2,7 @@ import XCTest
 
 /// Plays the guide and the main ways to play, keeping a picture of each screen.
 @MainActor
-final class PlayTests: XCTestCase {
-    private var app = XCUIApplication()
-
-    override func setUp() async throws {
-        continueAfterFailure = false
-    }
-
+final class PlayTests: AppTestCase {
     // MARK: - The tests
 
     /// A new player starts in the guide, can't leave it, finishes it, and lands at home.
@@ -153,78 +147,5 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(element("true-color").waitForExistence(timeout: 30))
         tap("relation-darker")
         picture("dark-collector")
-    }
-
-    // MARK: - Helpers
-
-    /// On a Mac with a Touch Bar the button is there too, and can't be pressed, so this looks in the window.
-    private func confirmNewVoyage() {
-        let begin = app.windows.buttons["Begin a New Voyage"].firstMatch
-        XCTAssertTrue(begin.waitForExistence(timeout: 30))
-        press(begin)
-    }
-
-    private func launch(_ start: String) {
-        #if os(macOS)
-            app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"]
-        #endif
-        app.launchEnvironment["NOMENCLATURE_TEST"] = start
-        app.launch()
-        app.activate()
-    }
-
-    private func element(_ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
-    }
-
-    /// Waits for an element that can be used, scrolls until it is in sight, and presses it.
-    private func tap(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
-        let target = element(identifier)
-        let ready = expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: target)
-        let result = XCTWaiter().wait(for: [ready], timeout: 30)
-        XCTAssertEqual(result, .completed, "\(identifier) is missing or can't be used", file: file, line: line)
-        reveal(target, named: identifier)
-        press(target)
-    }
-
-    /// Parts of a page that may be scrolled out of sight. A Mac calls them hittable even then, and the click lands on
-    /// whatever covers them, so this looks at where they are.
-    private static let scrolled = [
-        "specimen-", "paint-", "name-", "ask-", "relation-", "answer-", "begin-", "shelf-", "far-", "give-up-",
-    ]
-
-    private func reveal(_ target: XCUIElement, named identifier: String) {
-        guard Self.scrolled.contains(where: identifier.hasPrefix) else { return }
-        for _ in 0..<12 {
-            let page = app.scrollViews.firstMatch.frame.insetBy(dx: 0, dy: 24)
-            let middle = target.frame.midY
-            if middle > page.minY, middle < page.maxY { return }
-            scroll(down: middle > page.midY)
-        }
-    }
-
-    private func press(_ target: XCUIElement) {
-        #if os(macOS)
-            target.click()
-        #else
-            target.tap()
-        #endif
-    }
-
-    private func scroll(down: Bool) {
-        let page = app.scrollViews.firstMatch
-        #if os(macOS)
-            page.scroll(byDeltaX: 0, deltaY: down ? -160 : 160)
-        #else
-            let middle = page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: down ? -140 : 140)))
-        #endif
-    }
-
-    private func picture(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
     }
 }

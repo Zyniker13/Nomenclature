@@ -13,7 +13,8 @@ extension View {
     func launchAgeCheck() -> some View { modifier(LaunchAgeCheckModifier()) }
 }
 
-/// Asks Apple whether an age law applies to this player, and for the age range where one does. No feature here depends on
+/// Asks Apple whether an age law applies to this player, and for the age range where one does. In the United States it asks
+/// for the range even where Apple knows of no law, because Apple can't yet say so for every state and every Mac. No feature here depends on
 /// the answer: the game has no servers, accounts, or age-limited content, so the rule is `.none` and access stays full.
 private struct LaunchAgeCheckModifier: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
@@ -30,7 +31,7 @@ private struct LaunchAgeCheckModifier: ViewModifier {
 
     private static func ask() async -> Bool {
         guard let anchor else { return false }
-        _ = await AgeCheck(rule: .none, store: UserDefaultsAgeCheckStore()).run(from: anchor)
+        _ = await AgeCheck(rule: .none, askWhereNotRequired: .everywhere, store: UserDefaultsAgeCheckStore()).run(from: anchor)
         return true
     }
 

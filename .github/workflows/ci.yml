@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by hand, it takes the App Store's pictures.
   workflow_dispatch:
 
 permissions:
@@ -45,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iphone, ipad, mac]
+        device: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["store-iphone", "store-ipad", "mac"]' || '["iphone", "ipad", "mac"]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
