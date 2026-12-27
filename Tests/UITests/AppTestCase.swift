@@ -76,7 +76,12 @@ class AppTestCase: XCTestCase {
     }
 
     func picture(_ name: String) {
-        let shot = XCTAttachment(screenshot: app.screenshot())
+        // On its side, a picture of the app alone comes out cut off.
+        #if os(iOS)
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        #else
+            let shot = XCTAttachment(screenshot: app.screenshot())
+        #endif
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)

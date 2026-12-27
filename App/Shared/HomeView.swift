@@ -208,13 +208,14 @@ struct HomeSection<Content: View>: View {
 
 /// One thing to choose at home.
 struct HomeRow: View {
+    @ScaledMetric(relativeTo: .title2) private var symbolWidth = 32
     let title: String
     let detail: String
     let symbol: String
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.title2).frame(width: 32).accessibilityHidden(true)
+            Image(systemName: symbol).font(.title2).frame(width: symbolWidth).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.name)
                 Text(detail).font(.subheadline).foregroundStyle(Palette.quiet)

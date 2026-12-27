@@ -84,9 +84,12 @@ struct MotifView: View {
 
 /// The colors both partners know. In a letter they are the only words.
 struct CardView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let card: [Int]
     /// One row that scrolls sideways, for a narrow screen.
     let isStrip: Bool
+    /// Smaller colors, more to a row, for a short screen.
+    var isSmall = false
     var chosen: [Int] = []
     var choose: ((Int) -> Void)?
 
@@ -100,7 +103,10 @@ struct CardView: View {
                 }
                 .scrollIndicators(.hidden)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92, maximum: 150), spacing: 8, alignment: .top)], spacing: 8) {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: narrowest, maximum: 2 * narrowest), spacing: 8, alignment: .top)],
+                    spacing: 8
+                ) {
                     entries(width: nil)
                 }
             }
@@ -109,16 +115,18 @@ struct CardView: View {
         .accessibilityIdentifier("card")
     }
 
+    private var narrowest: CGFloat { typeSize.isAccessibilitySize ? 165 : isSmall ? 74 : 92 }
+
     private func entries(width: CGFloat?) -> some View {
         ForEach(card, id: \.self) { number in
             Button {
                 choose?(number)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Swatch(number: number, height: isStrip ? 28 : 36)
+                    Swatch(number: number, height: isStrip || isSmall ? 28 : 36)
                     Text(Phrases.short(number, among: card))
-                        .font(.system(isStrip ? .caption2 : .caption, design: .serif).weight(.bold))
-                        .lineLimit(isStrip ? 1 : 2)
+                        .font(.system(isStrip || isSmall ? .caption2 : .caption, design: .serif).weight(.bold))
+                        .lineLimit(isStrip ? 1 : typeSize.isAccessibilitySize ? nil : 2)
                         .minimumScaleFactor(0.7)
                     ColorWords(number: number)
                 }

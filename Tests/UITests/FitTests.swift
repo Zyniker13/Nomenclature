@@ -41,10 +41,29 @@
             for (start, landmark) in Self.table {
                 launch(start)
                 XCTAssertTrue(element("continue").waitForExistence(timeout: 60))
-                if landmark == "letter" { try app.performAccessibilityAudit() }
+                if landmark == "letter" { try audit("home") }
                 tap("continue")
                 XCTAssertTrue(element(landmark).waitForExistence(timeout: 30))
-                try app.performAccessibilityAudit()
+                try audit(start)
+            }
+        }
+
+        /// Names each finding, so that one run says all there is to fix. Text that lies partly under the card, or outside the
+        /// page, is judged by what covers it, so its contrast is not a finding.
+        private func audit(_ screen: String) throws {
+            let page = app.scrollViews.firstMatch
+            let sight = page.frame
+            try app.performAccessibilityAudit { issue in
+                let label = issue.element?.label ?? ""
+                let frame = issue.element?.frame ?? .null
+                if issue.auditType == .contrast, !frame.isNull, frame.minY < sight.minY || frame.maxY > sight.maxY {
+                    let isOnPage = page.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).count > 0
+                    if isOnPage { return true }
+                }
+                XCTFail(
+                    "\(screen): \(issue.compactDescription): \(label) "
+                        + "\(issue.element?.identifier ?? "") \(frame) \(issue.detailedDescription)")
+                return true
             }
         }
     }

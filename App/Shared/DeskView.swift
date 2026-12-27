@@ -16,6 +16,8 @@ struct DeskView: View {
     private var isBroad: Bool { isWide && size.width >= 960 }
     /// The card and the button stay in sight, unless that would leave no room for anything else.
     private var isPinned: Bool { size.height >= 560 && !typeSize.isAccessibilitySize }
+    /// Too short for the card at its full size, as a tablet is on its side.
+    private var isShort: Bool { isWide && size.height < 900 }
     private var isUnveiled: Bool { sailing.voyage.phase == .unveiled }
 
     var body: some View {
@@ -102,20 +104,23 @@ struct DeskView: View {
     private var footer: some View {
         VStack(spacing: 12) {
             CardView(
-                card: sailing.voyage.card, isStrip: !isWide && !typeSize.isAccessibilitySize, chosen: sailing.draft.references,
+                card: sailing.voyage.card, isStrip: !isWide && !typeSize.isAccessibilitySize, isSmall: isShort,
+                chosen: sailing.draft.references,
                 choose: canChooseFromCard ? { game.perform(.reference($0)) } : nil
             )
             .pointed(at: .card)
             if let step = game.guideStep {
                 GuideCard(step: step, notice: game.notice) { game.continueGuide() }
+                commitButton
+            } else if isShort {
+                HStack(spacing: 20) {
+                    instruction.frame(maxWidth: .infinity, alignment: .leading)
+                    commitButton
+                }
             } else {
-                Text(game.notice ?? trouble ?? Phrases.instruction(sailing))
-                    .font(.subheadline)
-                    .foregroundStyle(game.notice == nil ? Palette.quiet : Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("instruction")
+                instruction
+                commitButton
             }
-            commitButton
         }
         .frame(maxWidth: 1_060)
         .padding(.horizontal, 20)
@@ -123,6 +128,14 @@ struct DeskView: View {
         .frame(maxWidth: .infinity)
         .background(Palette.ground)
         .overlay(alignment: .top) { if isPinned { Rectangle().fill(Palette.rule).frame(height: 0.5) } }
+    }
+
+    private var instruction: some View {
+        Text(game.notice ?? trouble ?? Phrases.instruction(sailing))
+            .font(.subheadline)
+            .foregroundStyle(game.notice == nil ? Palette.quiet : Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("instruction")
     }
 
     private var canChooseFromCard: Bool { sailing.draft.relation != nil && sailing.isPlayersTurn }
@@ -190,7 +203,11 @@ struct SpecimenTabs: View {
                     VStack(spacing: 6) {
                         Swatch(number: shown(index), height: 26)
                         HStack(spacing: 4) {
-                            Text(Phrases.specimen(index)).lineLimit(1).minimumScaleFactor(0.7)
+                            // In large text there is only room for the letter.
+                            ViewThatFits(in: .horizontal) {
+                                Text(Phrases.specimen(index))
+                                Text(["A", "B", "C"][index])
+                            }
                             if isReady(index) { Image(systemName: "checkmark") }
                         }
                         .font(.subheadline.weight(isOn ? .bold : .regular))

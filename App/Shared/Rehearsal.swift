@@ -34,23 +34,23 @@
             return Game(file: file, newSeed: { 1_821 })
         }
 
+        /// A voyage whose second landfall has a yellow, a red, and a blue, and where all three plates come out right.
+        private static let seed: UInt64 = 66
+
         private func sailing() -> Sailing {
             switch self {
             case .home, .unveiled:
-                // The first voyage in which three plates in a row come out right.
-                let voyage = (1...200).lazy
-                    .map { seed in played(seed: seed) { $0.stop == 1 && $0.phase == .unveiled } }
-                    .first { voyage in voyage.marks(at: 1).allSatisfy { $0.points == PlateMark.best } }
-                return Sailing(voyage: voyage ?? Voyage(seed: 1), company: .bot(playerSits: .curator, .able))
+                let voyage = played(seed: Self.seed) { $0.stop == 1 && $0.phase == .unveiled }
+                return Sailing(voyage: voyage, company: .bot(playerSits: .curator, .able))
             case .collector:
-                let voyage = played(seed: 1_821) { $0.stop == 1 && $0.phase == .writing }
+                let voyage = played(seed: Self.seed) { $0.stop == 1 && $0.phase == .writing }
                 var sailing = Sailing(voyage: voyage, company: .bot(playerSits: .collector, .able))
                 if case .send(let letters) = Partner.move(in: voyage, as: .collector, skill: .seasoned) {
                     for comparison in letters[0].comparisons.prefix(2) { write(comparison, in: &sailing) }
                 }
                 return sailing
             case .curator:
-                let voyage = played(seed: 1_821) { $0.stop == 1 && $0.phase == .printing }
+                let voyage = played(seed: Self.seed) { $0.stop == 1 && $0.phase == .printing }
                 var sailing = Sailing(voyage: voyage, company: .bot(playerSits: .curator, .able))
                 if case .print(let plates) = Partner.move(in: voyage, as: .curator, skill: .seasoned) {
                     for index in 0...1 {

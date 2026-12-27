@@ -45,7 +45,7 @@ Drafts of what the App Store asks for. Nothing here has been submitted.
 
 ## Privacy
 
-**Data not collected.** The game has no servers, accounts, analytics, or advertising. Letters between players go by Game Center, which is Apple's. The game asks Apple's age check at launch and keeps only that it was asked, and when.
+**Data not collected.** The game has no servers, accounts, analytics, or advertising. Letters between players go by Game Center, which is Apple's. The game asks Apple's age check at launch. It never sees an age, and keeps only a yes-or-no result and the date, on the device.
 
 ## Age Rating
 
