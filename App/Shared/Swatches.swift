@@ -14,7 +14,7 @@ struct Swatch: View {
             .frame(height: height)
             .overlay {
                 if number == nil {
-                    Image(systemName: "questionmark").foregroundStyle(Color(white: 0.45)).accessibilityHidden(true)
+                    Image(systemName: "questionmark").foregroundStyle(Color(white: 0.32)).accessibilityHidden(true)
                 }
             }
             .padding(4)
@@ -124,9 +124,10 @@ struct CardView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Swatch(number: number, height: isStrip || isSmall ? 28 : 36)
-                    Text(Phrases.short(number, among: card))
+                    let name = Phrases.short(number, among: card)
+                    Text(name)
                         .font(.system(isStrip || isSmall ? .caption2 : .caption, design: .serif).weight(.bold))
-                        .lineLimit(isStrip ? 1 : typeSize.isAccessibilitySize ? nil : 2)
+                        .lineLimit(isStrip || !name.contains(" ") ? 1 : 2)
                         .minimumScaleFactor(0.7)
                     ColorWords(number: number)
                 }

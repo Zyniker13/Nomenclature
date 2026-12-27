@@ -190,24 +190,26 @@ struct GuideCard: View {
 
 /// The three specimens, with how far the work on each has come.
 struct SpecimenTabs: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let sailing: Sailing
     let perform: (Deed) -> Void
 
+    /// Large text has no room for three names side by side, so there each specimen has a row.
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(spacing: 8) {
+        let tabs = isLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let tab = isLarge ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 6))
+        tabs {
             ForEach(0..<Charter.specimens, id: \.self) { index in
                 let isOn = sailing.draft.inView == index
                 Button {
                     perform(.look(at: index))
                 } label: {
-                    VStack(spacing: 6) {
+                    tab {
                         Swatch(number: shown(index), height: 26)
                         HStack(spacing: 4) {
-                            // In large text there is only room for the letter.
-                            ViewThatFits(in: .horizontal) {
-                                Text(Phrases.specimen(index))
-                                Text(["A", "B", "C"][index])
-                            }
+                            Text(Phrases.specimen(index)).multilineTextAlignment(.center)
                             if isReady(index) { Image(systemName: "checkmark") }
                         }
                         .font(.subheadline.weight(isOn ? .bold : .regular))

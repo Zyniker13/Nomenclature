@@ -51,9 +51,15 @@
         /// Names each finding, so that one run says all there is to fix. Text that lies partly under the card, or outside the
         /// page, is judged by what covers it, so its contrast is not a finding.
         private func audit(_ screen: String) throws {
+            // Contrast comes first, because the other checks change the size of the text, and with it the page.
+            try audit(screen, for: .contrast)
+            try audit(screen, for: .all.subtracting(.contrast))
+        }
+
+        private func audit(_ screen: String, for types: XCUIAccessibilityAuditType) throws {
             let page = app.scrollViews.firstMatch
             let sight = page.frame
-            try app.performAccessibilityAudit { issue in
+            try app.performAccessibilityAudit(for: types) { issue in
                 let label = issue.element?.label ?? ""
                 let frame = issue.element?.frame ?? .null
                 if issue.auditType == .contrast, !frame.isNull, frame.minY < sight.minY || frame.maxY > sight.maxY {
