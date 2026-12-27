@@ -29,7 +29,7 @@ final class Online {
         #if DEBUG
             if Launch.test != nil {
                 gameCenter = nil
-                let office = StandInOffice(isOpen: Launch.test == "far")
+                let office = StandInOffice(isOpen: Launch.test == "far" || Rehearsal(Launch.test) != nil)
                 let post = Correspondence(game: game, office: office)
                 self.post = post
                 office.didAnswer = { Task { await post.refresh() } }

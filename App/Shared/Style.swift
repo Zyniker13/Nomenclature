@@ -82,7 +82,8 @@ extension View {
     func heading() -> some View { font(.subheadline.weight(.semibold)).foregroundStyle(Palette.quiet) }
 }
 
-/// The one button that hands work over, and the plainer ones round it.
+/// The one button that hands work over, and the plainer ones round it. A button that can't be used yet turns gray instead
+/// of fading, so that its words can still be read.
 struct InkButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var isPlain = false
@@ -94,10 +95,10 @@ struct InkButtonStyle: ButtonStyle {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .frame(minHeight: 44)
-            .foregroundStyle(isPlain ? Palette.ink : Palette.paper)
-            .background(isPlain ? Palette.paper : Palette.ink, in: .rect(cornerRadius: 6))
+            .foregroundStyle(isEnabled ? (isPlain ? Palette.ink : Palette.paper) : Palette.quiet)
+            .background(isPlain ? Palette.paper : isEnabled ? Palette.ink : Palette.rule, in: .rect(cornerRadius: 6))
             .overlay { if isPlain { RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.rule) } }
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(.rect)
     }
 }
@@ -122,10 +123,10 @@ struct ChipStyle: ButtonStyle {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
-            .foregroundStyle(isOn ? Palette.paper : Palette.ink)
-            .background(isOn ? Palette.ink : Palette.paper, in: .rect(cornerRadius: 6))
+            .foregroundStyle(isEnabled ? (isOn ? Palette.paper : Palette.ink) : Palette.quiet)
+            .background(isEnabled ? (isOn ? Palette.ink : Palette.paper) : Palette.ground, in: .rect(cornerRadius: 6))
             .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(isOn ? Palette.ink : Palette.rule) }
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.5)
+            .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(.rect)
     }
 }

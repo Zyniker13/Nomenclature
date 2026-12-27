@@ -59,7 +59,11 @@ struct CuratorDesk: View {
                 Divider()
                 Text(Phrases.question(inquiry)).font(.letter).fixedSize(horizontal: false, vertical: true)
                 if landfall.answers.indices.contains(index), let answer = landfall.answers[index] {
-                    Text("“\(Phrases.answer(answer)).”").font(.letter.weight(.bold)).accessibilityIdentifier("answer")
+                    Text("“\(Phrases.answer(answer)).”")
+                        .font(.letter.weight(.bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel("Answer: \(Phrases.answer(answer))")
+                        .accessibilityIdentifier("answer")
                 }
             }
         }
@@ -190,7 +194,6 @@ struct CuratorDesk: View {
         .font(.subheadline)
         .foregroundStyle(Palette.quiet)
         .padding(.bottom, 8)
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder

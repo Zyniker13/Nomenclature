@@ -11,7 +11,7 @@ A voyage has five landfalls of three colors. Play it with someone at the same de
 | Part | State |
 | --- | --- |
 | Rules, bots, first lesson, saved games, and the 1821 book | Done and tested on Linux |
-| The app | Written; the Mac checks compile it and play it |
+| The app | Done; the checks play it on iPhone, iPad, and Mac |
 | Play over a distance, through Game Center | Built and tested with a stand-in for Game Center; not yet played between two real accounts |
 
 ## Building It
@@ -34,6 +34,7 @@ xcodegen generate               # makes Nomenclature.xcodeproj, to open in Xcode
 | `Packages/ColorBook` | Color math and the name-book format, an unchanged copy of a shared package |
 | `Tools/book` | The 1821 book as transcribed and measured; [how it was made](docs/THE-BOOK.md) |
 | `docs/DESIGN.md` | The rules in full, and why they are so |
+| `docs/RELEASE.md` | Drafts for the App Store, and what is left before release |
 
 Nothing a player types ever reaches another player: letters are built from set phrases. The game has no servers and collects nothing.
 

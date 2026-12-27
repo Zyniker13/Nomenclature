@@ -36,6 +36,7 @@ struct NomenclatureApp: App {
 enum Launch {
     /// "new" for someone who has never played, or "menu" for someone who has finished the guide.
     /// "far" is the same, with a stand-in for Game Center whose partner answers at once.
+    /// A `Rehearsal` begins with a logbook that has been played in, for the App Store's pictures.
     /// "words" is the same, in dark appearance, with colors described in words and ruled-out paints marked.
     static let test = ProcessInfo.processInfo.environment["NOMENCLATURE_TEST"]
 
@@ -43,6 +44,9 @@ enum Launch {
         guard let test else {
             return Game(file: LogbookFile(url: URL.applicationSupportDirectory.appending(path: "Nomenclature/logbook.json")))
         }
+        #if DEBUG
+            if let rehearsal = Rehearsal(test) { return rehearsal.game() }
+        #endif
         let file = LogbookFile(url: URL.temporaryDirectory.appending(path: "nomenclature-test-\(UUID().uuidString)/logbook.json"))
         if test != "new" {
             var logbook = Logbook()

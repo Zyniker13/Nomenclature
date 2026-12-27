@@ -16,6 +16,8 @@ struct DeskView: View {
     private var isBroad: Bool { isWide && size.width >= 960 }
     /// The card and the button stay in sight, unless that would leave no room for anything else.
     private var isPinned: Bool { size.height >= 560 && !typeSize.isAccessibilitySize }
+    /// Too short for the card at its full size, as a tablet is on its side.
+    private var isShort: Bool { isWide && size.height < 900 }
     private var isUnveiled: Bool { sailing.voyage.phase == .unveiled }
 
     var body: some View {
@@ -24,6 +26,7 @@ struct DeskView: View {
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        if typeSize.isAccessibilitySize { whereabouts }
                         if isUnveiled {
                             UnveilingView(sailing: sailing, isWide: isWide)
                         } else {
@@ -71,24 +74,37 @@ struct DeskView: View {
                 Button {
                     game.leave()
                 } label: {
-                    Label("Home", systemImage: "chevron.backward").frame(minHeight: 44)
+                    let label = Label("Home", systemImage: "chevron.backward")
+                    Group {
+                        if typeSize.isAccessibilitySize { label.labelStyle(.iconOnly) } else { label }
+                    }
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(StillButtonStyle())
                 .accessibilityIdentifier("leave")
             }
             Spacer(minLength: 0)
-            VStack(spacing: 0) {
-                Text(title).font(.name)
-                Text("You are the \(Phrases.role(sailing.seat))").font(.caption).foregroundStyle(Palette.quiet)
+            if !typeSize.isAccessibilitySize {
+                whereabouts
+                Spacer(minLength: 0)
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
             Label("\(sailing.voyage.stamps)", systemImage: "envelope")
                 .monospacedDigit()
                 .accessibilityLabel("Stamps left: \(sailing.voyage.stamps)")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
+    }
+
+    /// Where the voyage is, and whose desk this is. Large text needs the whole width for it, so there it heads the page.
+    private var whereabouts: some View {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 0) {
+            Text(title).font(.name)
+            Text("You are the \(Phrases.role(sailing.seat))").font(.caption).foregroundStyle(Palette.quiet)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     private var title: String {
@@ -102,20 +118,23 @@ struct DeskView: View {
     private var footer: some View {
         VStack(spacing: 12) {
             CardView(
-                card: sailing.voyage.card, isStrip: !isWide && !typeSize.isAccessibilitySize, chosen: sailing.draft.references,
+                card: sailing.voyage.card, isStrip: !isWide && !typeSize.isAccessibilitySize, isSmall: isShort,
+                chosen: sailing.draft.references,
                 choose: canChooseFromCard ? { game.perform(.reference($0)) } : nil
             )
             .pointed(at: .card)
             if let step = game.guideStep {
                 GuideCard(step: step, notice: game.notice) { game.continueGuide() }
+                commitButton
+            } else if isShort {
+                HStack(spacing: 20) {
+                    instruction.frame(maxWidth: .infinity, alignment: .leading)
+                    commitButton
+                }
             } else {
-                Text(game.notice ?? trouble ?? Phrases.instruction(sailing))
-                    .font(.subheadline)
-                    .foregroundStyle(game.notice == nil ? Palette.quiet : Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("instruction")
+                instruction
+                commitButton
             }
-            commitButton
         }
         .frame(maxWidth: 1_060)
         .padding(.horizontal, 20)
@@ -123,6 +142,14 @@ struct DeskView: View {
         .frame(maxWidth: .infinity)
         .background(Palette.ground)
         .overlay(alignment: .top) { if isPinned { Rectangle().fill(Palette.rule).frame(height: 0.5) } }
+    }
+
+    private var instruction: some View {
+        Text(game.notice ?? trouble ?? Phrases.instruction(sailing))
+            .font(.subheadline)
+            .foregroundStyle(game.notice == nil ? Palette.quiet : Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("instruction")
     }
 
     private var canChooseFromCard: Bool { sailing.draft.relation != nil && sailing.isPlayersTurn }
@@ -177,23 +204,30 @@ struct GuideCard: View {
 
 /// The three specimens, with how far the work on each has come.
 struct SpecimenTabs: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let sailing: Sailing
     let perform: (Deed) -> Void
 
+    /// Large text has no room for three names side by side, so there each specimen has a row.
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(spacing: 8) {
+        let tabs = isLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let tab = isLarge ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 6))
+        tabs {
             ForEach(0..<Charter.specimens, id: \.self) { index in
                 let isOn = sailing.draft.inView == index
                 Button {
                     perform(.look(at: index))
                 } label: {
-                    VStack(spacing: 6) {
-                        Swatch(number: shown(index), height: 26)
+                    tab {
+                        Swatch(number: shown(index), height: 26).frame(minWidth: 56)
                         HStack(spacing: 4) {
-                            Text(Phrases.specimen(index)).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(Phrases.specimen(index)).multilineTextAlignment(.center)
                             if isReady(index) { Image(systemName: "checkmark") }
                         }
-                        .font(.subheadline.weight(isOn ? .bold : .regular))
+                        .font(.subheadline)
+                        .layoutPriority(1)
                     }
                     .padding(6)
                     .frame(maxWidth: .infinity)

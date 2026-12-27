@@ -9,7 +9,7 @@ packages:
     path: Packages/Voyage
   AgeCheck:
     url: https://github.com/BITS-Freeware/bits-age-check
-    exactVersion: 0.1.0
+    exactVersion: 0.2.0
 settings:
   base:
     SWIFT_VERSION: "6.0"

@@ -49,4 +49,4 @@ A new player starts with a real voyage of two short landfalls on set colors, one
 
 ## The Age Check
 
-Some places have laws that make every app ask Apple, at launch, whether an age check applies. The game asks, and changes nothing with the answer: it has no servers, accounts, or age-limited content. It never sees, stores, or sends an age.
+Some places have laws that make every app ask Apple, at launch, whether an age check applies. The game asks. In the United States it also asks for the age range where Apple knows of no such law, because Apple can't yet say so for every state and every Mac. The game changes nothing with the answer: it has no servers, accounts, or age-limited content. It never sees, stores, or sends an age.
